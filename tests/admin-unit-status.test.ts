@@ -25,10 +25,25 @@ describe("admin unit availability persistence", () => {
     expect(mocks.update).toHaveBeenCalledWith({ where: { id: "a-204" }, data: { status } });
   });
 
+  it.each([125000, 0, null])("publishes a positive saved price and hides an unset price (%s)", async (price) => {
+    const { updateAdminUnitPrice } = await import("@/lib/admin-data");
+    await updateAdminUnitPrice("a-204", price);
+    expect(mocks.update).toHaveBeenCalledWith({
+      where: { id: "a-204" }, data: { price, isPriceVisible: price !== null && price > 0 },
+    });
+  });
+
   it("rejects a save when only demo inventory is available", async () => {
     mocks.schema.mockResolvedValue([{ ready: false }]);
     const { updateAdminUnitStatus } = await import("@/lib/admin-data");
     await expect(updateAdminUnitStatus("a-204", "sold")).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a price save when only demo inventory is available", async () => {
+    mocks.schema.mockResolvedValue([{ ready: false }]);
+    const { updateAdminUnitPrice } = await import("@/lib/admin-data");
+    await expect(updateAdminUnitPrice("a-204", 125000)).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
     expect(mocks.update).not.toHaveBeenCalled();
   });
 

@@ -34,7 +34,7 @@ const buildingSeeds = [
     modelColor: "#c77d4f",
     sequence: 1,
     floorsCount: 4,
-    completionPercent: 5,
+    completionPercent: 70,
     deliveryQuarter: "",
     floorplanImage: "/assets/buildings/residence/floors/floor-01.png",
     panoramaImage: "/assets/buildings/residence/panoramas/living-panorama.jpg",

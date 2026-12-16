@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import fs from "node:fs";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
+import { withSavedUnitPrices } from "@/lib/public-unit-prices";
 import { z } from "zod";
 import { buildingPresentation } from "@/content/building-presentation";
 import {
@@ -240,7 +241,7 @@ function resolvePublicPrice(
   currency: string,
   isPriceVisible: boolean,
 ) {
-  const visible = mode === "visible" || (mode === "per_unit" && isPriceVisible);
+  const visible = price !== null && price > 0 && (mode === "visible" || (mode === "per_unit" && isPriceVisible));
 
   return {
     price: visible ? price : null,
@@ -491,13 +492,13 @@ function listStaticPublicBuildings(locale: Locale, userType: "internal" | "exter
     .map((building) => mapStaticPublicBuilding(locale, building, userType));
 }
 
-function listStaticPublicParkingUnits(locale: Locale, buildingSlugOrId: string | null, userType: "internal" | "external" = "external") {
+async function listStaticPublicParkingUnits(locale: Locale, buildingSlugOrId: string | null, userType: "internal" | "external" = "external") {
   const normalizedBuilding = buildingSlugOrId?.trim() ? buildingSlugOrId.trim() : null;
   const building = normalizedBuilding
     ? getStaticPublicBuildings().find((candidate) => candidate.slug === normalizedBuilding || candidate.id === normalizedBuilding) ?? null
     : null;
 
-  return getStaticPublicParkingUnits()
+  return (await withSavedUnitPrices(getStaticPublicParkingUnits()))
     .filter((unit) => (building ? unit.buildingId === building.id : true))
     .map((unit) => mapStaticPublicParkingUnit(locale, unit, "per_unit", userType))
     .sort((left, right) => left.code.localeCompare(right.code, undefined, { numeric: true, sensitivity: "base" }));
@@ -528,7 +529,7 @@ function getStaticPublicBuilding(locale: Locale, slugOrId: string, userType: "in
   };
 }
 
-function listStaticPublicUnits(
+async function listStaticPublicUnits(
   locale: Locale,
   parsed: z.infer<typeof pautaliaUnitsQuerySchema>,
   userType: "internal" | "external" = "external",
@@ -549,7 +550,7 @@ function listStaticPublicUnits(
     };
   }
 
-  const filtered = getStaticPublicUnits()
+  const filtered = (await withSavedUnitPrices(getStaticPublicUnits()))
     .filter((unit) => (staticBuilding ? unit.buildingId === staticBuilding.id : true))
     .filter((unit) => (parsed.rooms ? unit.rooms === parsed.rooms : true))
     .filter((unit) => (parsed.floor ? unit.floor === parsed.floor : true))
@@ -592,8 +593,8 @@ function listStaticPublicUnits(
   };
 }
 
-function getStaticPublicUnit(locale: Locale, slugOrId: string, userType: "internal" | "external" = "external") {
-  const unit = getStaticPublicUnits().find((candidate) => candidate.slug === slugOrId || candidate.id === slugOrId);
+async function getStaticPublicUnit(locale: Locale, slugOrId: string, userType: "internal" | "external" = "external") {
+  const unit = (await withSavedUnitPrices(getStaticPublicUnits())).find((candidate) => candidate.slug === slugOrId || candidate.id === slugOrId);
 
   if (!unit) {
     throw notFoundError("Unit not found");
@@ -680,7 +681,7 @@ function mapPublicParkingUnit(
   priceVisibilityMode: PriceVisibility = "per_unit",
   userType: "internal" | "external" = "external",
 ): PublicParkingUnit {
-  const price = resolvePublicPrice(priceVisibilityMode, unit.price ?? null, unit.currency, unit.isPriceVisible);
+  const price = resolvePublicPrice(priceVisibilityMode, unit.price ?? null, unit.currency, (unit.price ?? 0) > 0);
 
   return {
     kind: "parking",
@@ -706,7 +707,7 @@ function mapPublicParkingUnit(
 }
 
 function mapPublicUnit(locale: Locale, unit: UnitRecord, priceVisibilityMode: PriceVisibility = "per_unit", userType: "internal" | "external" = "external"): PublicUnit {
-  const price = resolvePublicPrice(priceVisibilityMode, unit.price ?? null, unit.currency, unit.isPriceVisible);
+  const price = resolvePublicPrice(priceVisibilityMode, unit.price ?? null, unit.currency, (unit.price ?? 0) > 0);
   const staticUnit = findStaticUnit(unit);
   const parsedPlanArea = parsePlanArea(unit.planArea);
   const staticPlanArea = staticUnit?.planArea;
@@ -949,8 +950,8 @@ function getCachedUnitsFromDb(
         ...(parsed.maxArea !== undefined ? { areaTotalSqm: { lte: parsed.maxArea } } : {}),
         ...((parsed.minPrice !== undefined || parsed.maxPrice !== undefined)
           ? {
-              isPriceVisible: true,
               price: {
+                gt: 0,
                 ...(parsed.minPrice !== undefined ? { gte: parsed.minPrice } : {}),
                 ...(parsed.maxPrice !== undefined ? { lte: parsed.maxPrice } : {}),
               },
@@ -1166,16 +1167,18 @@ export async function listPublicUnits(locale: Locale, rawQuery: Record<string, s
       buildingId = building.id;
     }
 
+    const settings = await getCachedSiteSettingsFromDb();
+    if (settings?.priceVisibilityMode === "hidden" && (parsed.minPrice !== undefined || parsed.maxPrice !== undefined)) {
+      return { items: [], pagination: { page: parsed.page, limit: parsed.limit, total: 0, totalPages: 1 } };
+    }
     const { total, items } = await getCachedUnitsFromDb(parsed, buildingId);
 
     if (total === 0) {
-      const staticResponse = listStaticPublicUnits(locale, parsed, userType);
+      const staticResponse = await listStaticPublicUnits(locale, parsed, userType);
       if (staticResponse.items.length > 0) {
         return staticResponse;
       }
     }
-
-    const settings = await getCachedSiteSettingsFromDb();
 
     return {
       items: items.map((unit) => mapPublicUnit(locale, unit, settings?.priceVisibilityMode ?? "per_unit", userType)),
@@ -1213,9 +1216,9 @@ export async function getPublicUnit(locale: Locale, slugOrId: string, userType: 
   }
 }
 
-function getStaticPublicParkingUnit(locale: Locale, slugOrId: string, userType: "internal" | "external" = "external") {
+async function getStaticPublicParkingUnit(locale: Locale, slugOrId: string, userType: "internal" | "external" = "external") {
   const candidates = getParkingSlugCandidates(slugOrId);
-  const unit = getStaticPublicParkingUnits().find((candidate) => candidates.includes(candidate.slug) || candidate.id === slugOrId);
+  const unit = (await withSavedUnitPrices(getStaticPublicParkingUnits())).find((candidate) => candidates.includes(candidate.slug) || candidate.id === slugOrId);
 
   if (!unit) {
     throw notFoundError("Parking unit not found");

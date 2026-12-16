@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/components/providers/locale-provider";
+import { getMessages } from "@/lib/i18n/messages";
+import { formatCurrency } from "@/lib/utils";
 import type { PublicParkingUnit } from "@/types/public-api";
 
 type ParkingUnitCardProps = {
@@ -7,6 +12,7 @@ type ParkingUnitCardProps = {
 };
 
 export function ParkingUnitCard({ unit, areaUnitLabel }: ParkingUnitCardProps) {
+  const messages = getMessages(useLocale());
   return (
     <Link href={`/units/${unit.slug}`} className="rounded-[var(--radius-xl)] card-surface p-6 transition hover:shadow-sm">
       <p className="premium-label text-[color:var(--muted)]">{unit.building?.name ?? unit.buildingId.toUpperCase()}</p>
@@ -17,6 +23,9 @@ export function ParkingUnitCard({ unit, areaUnitLabel }: ParkingUnitCardProps) {
         </span>
         <span>{unit.status}</span>
       </div>
+      <p className="mt-5 font-serif text-2xl text-[color:var(--ink)]">
+        {unit.isPriceVisible && unit.price !== null ? formatCurrency(unit.price) : messages.common.priceOnRequest}
+      </p>
     </Link>
   );
 }

@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type { AdminUnitStatus } from "@/lib/admin-unit-status";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { getDemoLead, getDemoUnit, getDemoUnits, setDemoLead, setDemoUnitPrice } from "@/lib/admin-demo-data";
+import { getDemoLead, getDemoUnit, getDemoUnits, setDemoLead } from "@/lib/admin-demo-data";
 import { ensureAdminInventorySeed } from "@/lib/admin-inventory-seed";
 import { notFoundError, serviceUnavailableError } from "@/lib/errors";
 import { isProduction } from "@/lib/env";
@@ -149,14 +149,13 @@ export async function updateAdminUnitStatus(id: string, status: AdminUnitStatus)
 
 export async function updateAdminUnitPrice(id: string, price: number | null) {
   if (!(await hasAdminDashboardSchema())) {
-    if (!isProduction && getDemoUnit(id)) setDemoUnitPrice(id, price);
-    return;
+    throw serviceUnavailableError("Inventory database schema is not ready. Price was not saved.");
   }
 
   const unit = await getAdminUnit(id);
   if (!unit) throw notFoundError("Unit not found");
 
-  await prisma.unit.update({ where: { id }, data: { price } });
+  await prisma.unit.update({ where: { id }, data: { price, isPriceVisible: price !== null && price > 0 } });
 }
 
 export function revalidateAdminCrm() {

@@ -20,7 +20,7 @@ export const buildingPresentation: Record<string, BuildingPresentation> = {
     heroImage: "/assets/buildings/residence/hero/exterior-front.jpg",
     modelColor: "#c77d4f",
     sequence: 1,
-    completionPercent: 5,
+    completionPercent: 70,
     deliveryQuarter: {
       en: "",
       bg: "",
@@ -59,7 +59,7 @@ export const buildingPresentation: Record<string, BuildingPresentation> = {
     heroImage: "/assets/buildings/park/hero/park_exterior-front.png",
     modelColor: "#7f988a",
     sequence: 2,
-    completionPercent: 0,
+    completionPercent: 20,
     deliveryQuarter: {
       en: "",
       bg: "",

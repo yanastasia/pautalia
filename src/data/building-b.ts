@@ -18,7 +18,7 @@ export const buildingBSeed: Omit<Building, "totalUnits" | "availableUnits" | "cr
   modelColor: "#7f988a",
   sequence: 2,
   floorsCount: 3,
-  completionPercent: 0,
+  completionPercent: 20,
   deliveryQuarter: "",
   floorplanImage: "/assets/buildings/park/floors/floor-01.png",
   panoramaImage: "",

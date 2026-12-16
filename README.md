@@ -135,7 +135,7 @@ Recommended:
 - `REVALIDATE_SECRET`: shared Payload webhook secret
 - `RESEND_API_KEY`: optional Resend API key for lead emails
 - `EMAIL_FROM`: Resend sender identity for all lead emails, set to `Pautalia Residence <sales@pautalia.com>`
-- `PAUTALIA_INVENTORY_SOURCE`: `static` by default; set to `database` only when inventory should come from PostgreSQL
+- `PAUTALIA_INVENTORY_SOURCE`: `static` by default; set to `database` only when inventory should come from PostgreSQL. Both modes show saved positive unit prices from PostgreSQL; static mode keeps curated plans and galleries. Unset prices remain on request. The global `hidden` price setting still hides prices.
 
 ## Admin Access
 
