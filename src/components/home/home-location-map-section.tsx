@@ -1,7 +1,7 @@
 import { BuildingsMap } from "@/components/location/buildings-map";
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
-import { getBuildingGeoBySlug } from "@/lib/building-geo";
+import { getBuildingMapMarkers } from "@/lib/building-geo";
 import type { PublicBuilding } from "@/types/public-api";
 
 type HomeLocationMapSectionProps = {
@@ -11,20 +11,7 @@ type HomeLocationMapSectionProps = {
 
 export function HomeLocationMapSection({ locale, buildings }: HomeLocationMapSectionProps) {
   const messages = getMessages(locale);
-  const markers = buildings
-    .map((building) => {
-      const geo = getBuildingGeoBySlug(building.slug);
-      if (!geo) return null;
-      return {
-        id: building.id,
-        lat: geo.lat,
-        lng: geo.lng,
-        label: building.name,
-        popup: `${building.name}<br/>${geo.address}`,
-        color: geo.markerColor,
-      };
-    })
-    .filter((marker): marker is NonNullable<typeof marker> => Boolean(marker));
+  const markers = getBuildingMapMarkers(buildings, locale);
 
   return (
     <div className="rounded-[var(--radius-xl)] border border-[color:var(--line)] bg-white p-4 shadow-[0_20px_60px_rgba(34,30,24,0.08)] sm:p-5">

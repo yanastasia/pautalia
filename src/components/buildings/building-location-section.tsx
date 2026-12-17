@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BuildingsMap } from "@/components/location/buildings-map";
-import { getBuildingGeoBySlug } from "@/lib/building-geo";
+import { getBuildingGeoBySlug, getBuildingMapMarkers } from "@/lib/building-geo";
 import type { Locale } from "@/lib/i18n/config";
 import type { PublicBuilding } from "@/types/public-api";
 
@@ -10,19 +10,10 @@ type BuildingLocationSectionProps = {
 };
 
 export function BuildingLocationSection({ locale, building }: BuildingLocationSectionProps) {
-  const geo = getBuildingGeoBySlug(building.slug);
+  const geo = getBuildingGeoBySlug(building.slug, locale);
   if (!geo) return null;
 
-  const markers = [
-    {
-      id: building.id,
-      lat: geo.lat,
-      lng: geo.lng,
-      label: building.name,
-      popup: `${building.name}<br/>${geo.address}`,
-      color: geo.markerColor,
-    },
-  ];
+  const markers = getBuildingMapMarkers([building], locale);
   const osmHref = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lng}#map=18/${geo.lat}/${geo.lng}`;
 
   return (

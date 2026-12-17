@@ -8,7 +8,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { buildPageMetadata } from "@/lib/metadata";
 import { fetchPautaliaBuildings } from "@/lib/public-api";
-import { getBuildingGeoBySlug, listBuildingGeos } from "@/lib/building-geo";
+import { getBuildingMapMarkers, listBuildingGeos } from "@/lib/building-geo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -32,26 +32,13 @@ export default async function LocationPage() {
   const nearbyPlaces = getNearbyPlaces(locale);
   const siteCopy = getSiteCopy(locale);
   const buildings = await fetchPautaliaBuildings(locale);
-  const geos = listBuildingGeos();
+  const geos = listBuildingGeos(locale);
   const center = {
     lat: geos.reduce((sum, item) => sum + item.lat, 0) / (geos.length || 1),
     lng: geos.reduce((sum, item) => sum + item.lng, 0) / (geos.length || 1),
   };
   const osmHref = `https://www.openstreetmap.org/?mlat=${center.lat}&mlon=${center.lng}#map=16/${center.lat}/${center.lng}`;
-  const markers = buildings
-    .map((building) => {
-      const geo = getBuildingGeoBySlug(building.slug);
-      if (!geo) return null;
-      return {
-        id: building.id,
-        lat: geo.lat,
-        lng: geo.lng,
-        label: building.name,
-        popup: `${building.name}<br/>${geo.address}`,
-        color: geo.markerColor,
-      };
-    })
-    .filter((marker): marker is NonNullable<typeof marker> => Boolean(marker));
+  const markers = getBuildingMapMarkers(buildings, locale);
 
   return (
     <>
