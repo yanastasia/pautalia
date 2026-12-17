@@ -16,12 +16,10 @@ import { getLocale } from "@/lib/i18n/server";
 import { getUnitJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata } from "@/lib/metadata";
 import { formatCurrency } from "@/lib/utils";
-import { getUserType } from "@/lib/access-control";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const locale = await getLocale();
-  const userType = await getUserType();
   let unit: Awaited<ReturnType<typeof fetchPautaliaUnit>>;
 
   try {
@@ -36,8 +34,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
           title: locale === "bg" ? `Паркомясто ${parking.code}` : `Parking ${parking.code}`,
           description:
             locale === "bg"
-              ? `${parking.code} в ${getBuildingLabel(locale, parking.buildingId, userType).toLowerCase()} с площ ${parking.size} кв.м.`
-              : `${parking.code} in building ${parking.buildingId.toUpperCase()} parking inventory.`,
+              ? `${parking.code} в ${getBuildingLabel(locale, parking.buildingId).toLowerCase()} с площ ${parking.size} кв.м.`
+              : `${parking.code} in ${getBuildingLabel(locale, parking.buildingId)} parking inventory.`,
           imagePath: "/assets/buildings/residence/gallery/living-entry.jpg",
           imageAlt: locale === "bg" ? `Паркомясто ${parking.code}` : `Parking ${parking.code}`,
         });
@@ -60,8 +58,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = locale === "bg" ? `Апартамент ${unit.code}` : unit.seoTitle || `Unit ${unit.code}`;
   const description =
     locale === "bg"
-      ? `${unit.code} в ${getBuildingLabel(locale, unit.buildingId, userType).toLowerCase()} на ${getFloorLabel(locale, unit.floor).toLowerCase()} с площ ${unit.size} кв.м.`
-      : unit.seoDescription || `${unit.code} in building ${unit.buildingId.toUpperCase()} on floor ${unit.floor}.`;
+      ? `${unit.code} в ${getBuildingLabel(locale, unit.buildingId).toLowerCase()} на ${getFloorLabel(locale, unit.floor).toLowerCase()} с площ ${unit.size} кв.м.`
+      : unit.seoDescription || `${unit.code} in ${getBuildingLabel(locale, unit.buildingId)} on floor ${unit.floor}.`;
 
   return buildPageMetadata({
     locale,
@@ -76,7 +74,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function UnitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const locale = await getLocale();
-  const userType = await getUserType();
   const messages = getMessages(locale);
   let unit: Awaited<ReturnType<typeof fetchPautaliaUnit>>;
   try {
@@ -85,7 +82,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
     if (error instanceof PublicApiError && error.status === 404) {
       try {
         const parking = await fetchPautaliaParkingUnit(locale, id);
-        return <ParkingUnitPage unit={parking} locale={locale} userType={userType} />;
+        return <ParkingUnitPage unit={parking} locale={locale} />;
       } catch (parkingError) {
         if (parkingError instanceof PublicApiError && parkingError.status === 404) {
           notFound();
@@ -115,7 +112,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
 
       <UnitPageHero
         buildingSlug={unit.building?.slug ?? unit.buildingId}
-        buildingLabel={getBuildingLabel(locale, unit.buildingId, userType)}
+        buildingLabel={getBuildingLabel(locale, unit.buildingId)}
         backToBuildingLabel={messages.unit.backToBuilding}
         highlight={unit.highlight}
         image={unit.gallery[0]}

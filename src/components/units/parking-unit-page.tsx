@@ -9,12 +9,11 @@ import type { PublicParkingUnit } from "@/types/public-api";
 type ParkingUnitPageProps = {
   unit: PublicParkingUnit;
   locale: Locale;
-  userType: "internal" | "external";
 };
 
-export function ParkingUnitPage({ unit, locale, userType }: ParkingUnitPageProps) {
+export function ParkingUnitPage({ unit, locale }: ParkingUnitPageProps) {
   const messages = getMessages(locale);
-  const buildingLabel = getBuildingLabel(locale, unit.buildingId, userType);
+  const buildingLabel = getBuildingLabel(locale, unit.buildingId);
   const priceLabel = unit.isPriceVisible && unit.price !== null ? `${unit.price} ${unit.currency ?? ""}`.trim() : messages.common.priceOnRequest;
 
   return (

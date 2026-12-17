@@ -1,6 +1,5 @@
 import "server-only";
 
-import { getUserType } from "@/lib/access-control";
 import { isAppError } from "@/lib/errors";
 import {
   getPublicBuilding,
@@ -72,8 +71,7 @@ function wrapPublicDataError(error: unknown): never {
 
 export async function fetchPautaliaBuildings(locale: Locale): Promise<PublicBuilding[]> {
   try {
-    const userType = await getUserType();
-    return await listPublicBuildings(locale, userType);
+    return await listPublicBuildings(locale);
   } catch (error) {
     wrapPublicDataError(error);
   }
@@ -84,8 +82,7 @@ export async function fetchPautaliaBuilding(
   slugOrId: string,
 ): Promise<{ item: PublicBuilding; floors: PublicFloor[] }> {
   try {
-    const userType = await getUserType();
-    return await getPublicBuilding(locale, slugOrId, userType);
+    return await getPublicBuilding(locale, slugOrId);
   } catch (error) {
     wrapPublicDataError(error);
   }
@@ -96,8 +93,7 @@ export async function fetchPautaliaUnits(
   searchParams?: Record<string, string | number | undefined | null>,
 ): Promise<PaginatedUnitsResponse> {
   try {
-    const userType = await getUserType();
-    return await listPublicUnits(locale, normalizeSearchParams(searchParams), userType);
+    return await listPublicUnits(locale, normalizeSearchParams(searchParams));
   } catch (error) {
     wrapPublicDataError(error);
   }
@@ -128,8 +124,7 @@ export async function fetchAllPautaliaUnits(
 
 export async function fetchPautaliaParkingUnits(locale: Locale, buildingSlugOrId?: string): Promise<PublicParkingUnit[]> {
   try {
-    const userType = await getUserType();
-    return await listPublicParkingUnits(locale, buildingSlugOrId ?? null, userType);
+    return await listPublicParkingUnits(locale, buildingSlugOrId ?? null);
   } catch (error) {
     wrapPublicDataError(error);
   }
@@ -137,8 +132,7 @@ export async function fetchPautaliaParkingUnits(locale: Locale, buildingSlugOrId
 
 export async function fetchPautaliaParkingUnit(locale: Locale, slugOrId: string): Promise<PublicParkingUnit> {
   try {
-    const userType = await getUserType();
-    const response = await getPublicParkingUnit(locale, slugOrId, userType);
+    const response = await getPublicParkingUnit(locale, slugOrId);
     return response.item;
   } catch (error) {
     wrapPublicDataError(error);
@@ -147,8 +141,7 @@ export async function fetchPautaliaParkingUnit(locale: Locale, slugOrId: string)
 
 export async function fetchPautaliaUnit(locale: Locale, slugOrId: string): Promise<PublicUnit> {
   try {
-    const userType = await getUserType();
-    const response = await getPublicUnit(locale, slugOrId, userType);
+    const response = await getPublicUnit(locale, slugOrId);
     return response.item;
   } catch (error) {
     wrapPublicDataError(error);

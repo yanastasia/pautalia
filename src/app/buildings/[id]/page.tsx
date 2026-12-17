@@ -9,7 +9,6 @@ import { PublicApiError, fetchAllPautaliaUnits, fetchPautaliaBuilding, fetchPaut
 import { getLocale } from "@/lib/i18n/server";
 import { getBuildingJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata } from "@/lib/metadata";
-import { getUserType } from "@/lib/access-control";
 import { getBuildingLabel, getStatusLabel } from "@/lib/i18n/messages";
 
 function normalizeUnitSearchParams(searchParams: Record<string, string | string[] | undefined>) {
@@ -45,7 +44,6 @@ function normalizeUnitSearchParams(searchParams: Record<string, string | string[
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const locale = await getLocale();
-  const userType = await getUserType();
   let buildingResponse: Awaited<ReturnType<typeof fetchPautaliaBuilding>>;
 
   try {
@@ -64,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: locale === "bg" ? "Сградата не е намерена" : "Building not found" };
   }
 
-  const buildingLabel = getBuildingLabel(locale, building.id, userType);
+  const buildingLabel = getBuildingLabel(locale, building.id);
 
   return buildPageMetadata({
     locale,
@@ -85,7 +83,6 @@ export default async function BuildingPage({
 }) {
   const { id } = await params;
   const locale = await getLocale();
-  const userType = await getUserType();
   const messages = getMessages(locale);
   const normalizedSearchParams = normalizeUnitSearchParams(await searchParams);
   let buildingResponse: Awaited<ReturnType<typeof fetchPautaliaBuilding>>;
@@ -101,7 +98,7 @@ export default async function BuildingPage({
   }
 
   const { item: building, floors: buildingFloors } = buildingResponse;
-  const buildingLabel = getBuildingLabel(locale, building.id, userType);
+  const buildingLabel = getBuildingLabel(locale, building.id);
   const [buildingUnits, filteredUnits, parkingUnits] = await Promise.all([
     fetchAllPautaliaUnits(locale, {
       building: building.slug,

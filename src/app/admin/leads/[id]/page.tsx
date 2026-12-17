@@ -6,7 +6,7 @@ import { requireAdminSession } from "@/lib/admin-api";
 import { getAdminLead, leadStatuses, revalidateAdminCrm, updateAdminLead, type AdminLeadStatus } from "@/lib/admin-data";
 import { formatAdminDate, formatLeadStatus } from "@/lib/admin-format";
 import { requireAdminPageSession } from "@/lib/admin-page";
-import { getMessages } from "@/lib/i18n/messages";
+import { getBuildingLabel, getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +61,7 @@ export default async function AdminLeadDetailPage({ params }: { params: Promise<
             <Info label={messages.admin.interest} value={lead.unit?.externalCode ?? lead.sourcePageUrl} />
             <Info label={messages.admin.status} value={formatLeadStatus(lead.status, locale)} />
             <Info label={messages.admin.received} value={formatAdminDate(lead.createdAt, locale)} />
-            <Info label={messages.common.building} value={lead.building?.name ?? "-"} />
+            <Info label={messages.common.building} value={lead.building ? getBuildingLabel(locale, lead.building.id) : "-"} />
             <Info label={messages.admin.sourcePage} value={lead.sourcePageUrl} />
           </div>
 
