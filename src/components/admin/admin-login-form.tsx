@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useLocale } from "@/components/providers/locale-provider";
 import { getMessages } from "@/lib/i18n/messages";
 
-type LoginState = "idle" | "submitting" | "error" | "not-configured" | "totp";
+type LoginState = "idle" | "submitting" | "error" | "not-configured" | "rate-limited" | "totp";
 
 export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
   const locale = useLocale();
@@ -23,6 +23,11 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
 
     if (response.ok) {
       window.location.assign("/admin");
+      return;
+    }
+
+    if (response.status === 429) {
+      setState("rate-limited");
       return;
     }
 
@@ -93,6 +98,7 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
       </button>
 
       {state === "error" ? <p className="text-sm text-red-700">{messages.admin.loginError}</p> : null}
+      {state === "rate-limited" ? <p className="text-sm text-red-700">{messages.admin.loginRateLimited}</p> : null}
       {state === "totp" ? <p className="text-sm text-[color:var(--muted)]">{messages.admin.totpHelp}</p> : null}
       {state === "not-configured" ? <p className="text-sm text-red-700">{messages.admin.notConfigured}</p> : null}
     </form>

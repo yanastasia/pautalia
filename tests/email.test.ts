@@ -57,4 +57,33 @@ describe("lead email notifications", () => {
       { name: "category", value: "admin-inquiry" },
     ]);
   });
+
+  it("escapes visitor-supplied values in the buyer and admin emails", async () => {
+    vi.doMock("@/lib/env", () => ({
+      env: { RESEND_API_KEY: "test-resend-key", EMAIL_FROM: "Pautalia Residence <sales@pautalia.com>" },
+    }));
+    const { sendLeadEmails } = await import("@/lib/email");
+    const payload = (field: string) => `<img src=x alt="${field}" title='&'>`;
+
+    await sendLeadEmails({
+      leadId: payload("leadId"),
+      fullName: payload("fullName"),
+      email: payload("email"),
+      phone: payload("phone"),
+      unitCode: payload("unitCode"),
+      sourcePageUrl: payload("sourcePageUrl"),
+      message: payload("message"),
+    });
+
+    const [buyer, admin] = fetchMock.mock.calls.map(
+      ([, init]) => JSON.parse(String((init as RequestInit).body)).html as string,
+    );
+    const escaped = (field: string) => `&lt;img src=x alt=&quot;${field}&quot; title=&#39;&amp;&#39;&gt;`;
+
+    for (const html of [buyer, admin]) expect(html).not.toContain("<img");
+    for (const field of ["leadId", "fullName", "unitCode"]) expect(buyer).toContain(escaped(field));
+    for (const field of ["fullName", "email", "phone", "unitCode", "sourcePageUrl", "message"]) {
+      expect(admin).toContain(escaped(field));
+    }
+  });
 });

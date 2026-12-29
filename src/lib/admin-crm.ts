@@ -51,7 +51,9 @@ export function buildLeadWhere(filters: z.infer<typeof adminLeadFilterSchema>): 
 
 export function csvEscape(value: string | number | Date | null | undefined) {
   if (value === null || value === undefined) return "";
-  const text = value instanceof Date ? value.toISOString() : String(value);
+  const raw = value instanceof Date ? value.toISOString() : String(value);
+  // Spreadsheets run text cells starting with these characters as formulas.
+  const text = typeof value === "string" && /^\s*[=+\-@]|^[\t\r\n]/.test(raw) ? `'${raw}` : raw;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

@@ -15,8 +15,21 @@ if (!globalStore.__pautaliaRateLimitStore) {
   globalStore.__pautaliaRateLimitStore = store;
 }
 
+const sweepThreshold = 5_000;
+
+function removeExpiredEntries(now: number) {
+  for (const [key, entry] of store) {
+    if (entry.resetAt <= now) store.delete(key);
+  }
+}
+
+export function clearRateLimit(key: string) {
+  store.delete(key);
+}
+
 export function enforceRateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
+  if (store.size >= sweepThreshold) removeExpiredEntries(now);
   const current = store.get(key);
 
   if (!current || current.resetAt <= now) {

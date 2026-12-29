@@ -1,5 +1,6 @@
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
+import { escapeHtml } from "@/lib/security";
 
 const salesEmail = "sales@pautalia.com";
 
@@ -45,31 +46,40 @@ async function sendEmail({ to, subject, html, tag }: { to: string; subject: stri
 }
 
 export async function sendLeadEmails(input: LeadEmailInput) {
-  const buyerUnitLineBg = input.unitCode ? `<p><strong>Интерес:</strong> ${input.unitCode}</p>` : "";
-  const buyerUnitLineEn = input.unitCode ? `<p><strong>Interest:</strong> ${input.unitCode}</p>` : "";
-  const adminUnitLine = input.unitCode ? `<p><strong>Interest:</strong> ${input.unitCode}</p>` : "";
+  // Everything interpolated into the HTML bodies must come from these escaped values.
+  const leadId = escapeHtml(input.leadId);
+  const fullName = escapeHtml(input.fullName);
+  const email = escapeHtml(input.email);
+  const phone = escapeHtml(input.phone);
+  const unitCode = escapeHtml(input.unitCode);
+  const sourcePageUrl = escapeHtml(input.sourcePageUrl);
+  const message = escapeHtml(input.message);
+
+  const buyerUnitLineBg = unitCode ? `<p><strong>Интерес:</strong> ${unitCode}</p>` : "";
+  const buyerUnitLineEn = unitCode ? `<p><strong>Interest:</strong> ${unitCode}</p>` : "";
+  const adminUnitLine = unitCode ? `<p><strong>Interest:</strong> ${unitCode}</p>` : "";
 
   const buyerHtml = `
-    <p>Здравейте, ${input.fullName},</p>
+    <p>Здравейте, ${fullName},</p>
     <p>Благодарим Ви за запитването за Pautalia Residence. Търговският ни екип ще се свърже с Вас скоро.</p>
     ${buyerUnitLineBg}
-    <p>Референтен номер: ${input.leadId}</p>
+    <p>Референтен номер: ${leadId}</p>
     <p>----- English -----</p>
-    <p>Hello ${input.fullName},</p>
+    <p>Hello ${fullName},</p>
     <p>Thank you for your enquiry about Pautalia Residence. The sales team will follow up with you soon.</p>
     ${buyerUnitLineEn}
-    <p>Reference: ${input.leadId}</p>
+    <p>Reference: ${leadId}</p>
   `;
 
   const adminHtml = `
     <p><strong>New Pautalia lead</strong></p>
-    <p><strong>Name:</strong> ${input.fullName}</p>
-    <p><strong>Email:</strong> ${input.email}</p>
-    <p><strong>Phone:</strong> ${input.phone ?? ""}</p>
+    <p><strong>Name:</strong> ${fullName}</p>
+    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>Phone:</strong> ${phone}</p>
     ${adminUnitLine}
-    <p><strong>Source:</strong> ${input.sourcePageUrl}</p>
+    <p><strong>Source:</strong> ${sourcePageUrl}</p>
     <p><strong>Message:</strong></p>
-    <p>${input.message ?? ""}</p>
+    <p>${message}</p>
   `;
 
   await Promise.all([

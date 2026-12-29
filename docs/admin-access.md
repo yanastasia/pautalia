@@ -9,12 +9,25 @@ Set these environment variables before deployment:
 
 ```text
 ADMIN_USERNAME="admin"
-ADMIN_PASSWORD="Pautalia2026!"
+ADMIN_PASSWORD="<strong-unique-password>"
 AUTH_HASH_SECRET="replace-me-with-a-long-random-secret"
 ```
 
-Both values are required. If either one is missing, `/admin` renders a
+Outside production, leaving both empty enables the built-in dev login defined in
+`src/lib/admin-auth.ts`. Production never uses that login, and refuses its password
+even if it is set as `ADMIN_PASSWORD`.
+
+Both values are required in production. If either one is missing, `/admin` renders a
 configuration warning instead of allowing sign-in.
+
+## Login Rate Limits
+
+Login attempts are limited per 15 minutes: 10 per IP (IPv6 by /64) and 30 per
+account. A completed sign-in clears both. The IP comes from `CF-Connecting-IP`,
+which the Render/Cloudflare edge sets and visitors cannot. If the site moves to
+another host, update `getTrustedClientIp` in `src/lib/security.ts`; without the
+header all visitors share one limit. Counters are in memory, so they reset on
+restart and are per instance.
 
 ## Session Behavior
 

@@ -142,7 +142,7 @@ Recommended:
 - Route: `/admin`
 - The route is intentionally absent from public navigation and sitemap output.
 - Search indexing is blocked with robots metadata, middleware headers, and `robots.txt`.
-- Credentials are env-backed. Current easy setup pair: `ADMIN_USERNAME=admin` and `ADMIN_PASSWORD=Pautalia2026!`.
+- Credentials are env-backed. Production requires `ADMIN_USERNAME` and a unique `ADMIN_PASSWORD`; the local dev login is refused there.
 - Sessions use a signed, HTTP-only cookie scoped to `/admin` and expire after 8 hours.
 - Authenticated admins can review CRM lead totals/recent enquiries, export CSV, manage apartment/parking status, and review first-party marketing metrics.
 - TOTP 2FA can be enabled with `/api/admin/2fa/*` routes.

@@ -96,6 +96,12 @@ export function verifyTotp(secret: string, token: string) {
 }
 
 function getAdminCredentials() {
+  // The local password is public in this repository, so production refuses it
+  // even when it is configured through the environment.
+  if (isProduction && env.ADMIN_PASSWORD === localAdminCredentials.password) {
+    return null;
+  }
+
   if (env.ADMIN_USERNAME && env.ADMIN_PASSWORD) {
     return {
       username: env.ADMIN_USERNAME,
