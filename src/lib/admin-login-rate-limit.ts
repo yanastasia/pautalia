@@ -1,5 +1,5 @@
 import { clearRateLimit, enforceRateLimit } from "@/lib/rate-limit";
-import { getIpRateLimitKey, getTrustedClientIp, hashToken } from "@/lib/security";
+import { getIpRateLimitKey, getClientIp, hashToken } from "@/lib/security";
 
 const windowMs = 15 * 60 * 1000;
 const maxAttemptsPerIp = 10;
@@ -9,7 +9,7 @@ const maxAttemptsPerAccount = 30;
 export const adminLoginRetryAfterSeconds = windowMs / 1000;
 
 function ipKey(request: Request) {
-  return `admin-login:ip:${hashToken(getIpRateLimitKey(getTrustedClientIp(request)))}`;
+  return `admin-login:ip:${hashToken(getIpRateLimitKey(getClientIp(request)))}`;
 }
 
 function accountKey(username: string) {

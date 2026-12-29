@@ -20,12 +20,18 @@ even if it is set as `ADMIN_PASSWORD`.
 Both values are required in production. If either one is missing, `/admin` renders a
 configuration warning instead of allowing sign-in.
 
+## Session Secret
+
+In production, admin login and every existing admin session are refused while
+`AUTH_HASH_SECRET` is unset or still one of the example values, because anyone
+could forge a session with a known secret. The public site keeps working.
+
 ## Login Rate Limits
 
 Login attempts are limited per 15 minutes: 10 per IP (IPv6 by /64) and 30 per
 account. A completed sign-in clears both. The IP comes from `CF-Connecting-IP`,
 which the Render/Cloudflare edge sets and visitors cannot. If the site moves to
-another host, update `getTrustedClientIp` in `src/lib/security.ts`; without the
+another host, update `getClientIp` in `src/lib/security.ts`; without the
 header all visitors share one limit. Counters are in memory, so they reset on
 restart and are per instance.
 

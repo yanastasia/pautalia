@@ -44,7 +44,8 @@ describe("core helper coverage", () => {
   it("normalizes and sanitizes sensitive lead fields", () => {
     const request = new Request("http://localhost", {
       headers: {
-        "x-forwarded-for": "203.0.113.10, 10.0.0.1",
+        "cf-connecting-ip": "203.0.113.10",
+        "x-forwarded-for": "198.51.100.1, 10.0.0.1",
         "user-agent": "Test Browser",
       },
     });

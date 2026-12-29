@@ -123,7 +123,7 @@ Recommended:
 ## Environment
 
 - `DATABASE_URL`: PostgreSQL connection string for leads/events and any optional future synced inventory
-- `AUTH_HASH_SECRET`: secret used for hashing request metadata
+- `AUTH_HASH_SECRET`: secret used for hashing request metadata and signing admin sessions; the admin area stays disabled in production until it is set to a unique value
 - `ANALYTICS_EXCLUDED_IPS`: comma-separated developer/internal IPs omitted from first-party event storage
 - `NEXT_PUBLIC_SITE_URL`: public origin for metadata and sitemap
 - `NEXT_PUBLIC_BOOKING_URL`: optional booking URL for admin/site settings fallback

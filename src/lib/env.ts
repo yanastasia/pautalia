@@ -40,4 +40,6 @@ export const env = envSchema.parse({
 });
 
 export const isProduction = env.NODE_ENV === "production";
-export const hasWeakAuthHashSecret = env.AUTH_HASH_SECRET === "replace-me";
+// The default above and the example-file placeholders are public in this repository.
+const publicAuthHashSecrets = ["replace-me", "replace-me-with-a-long-random-secret", "<long-random-secret>"];
+export const hasWeakAuthHashSecret = publicAuthHashSecrets.includes(env.AUTH_HASH_SECRET.trim());

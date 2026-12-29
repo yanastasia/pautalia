@@ -157,7 +157,7 @@ describe("pautalia api routes", () => {
           sourcePageUrl: "/buildings/residence",
           unitId: "a-101",
         },
-        { headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" } },
+        { headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.10" } },
       ),
     );
     const body = await response.json();
@@ -204,7 +204,7 @@ describe("pautalia api routes", () => {
           headers: {
             "content-type": "application/json",
             cookie: "pautalia_cookie_consent=analytics",
-            "x-forwarded-for": "203.0.113.11",
+            "cf-connecting-ip": "203.0.113.11",
             "x-vercel-ip-country": "BG",
             "x-vercel-ip-country-region": "Sofia City",
             "x-vercel-ip-city": "Sofia",

@@ -66,14 +66,14 @@ export function escapeHtml(value?: string | null) {
  * Client IP as set by the host edge (Render runs behind Cloudflare). Cloudflare
  * writes CF-Connecting-IP itself and rejects requests that already carry it,
  * unlike X-Forwarded-For, which keeps whatever the visitor sent. Never fall back
- * to a header a visitor can set: return null instead.
+ * to a header a visitor can set: return an empty string instead.
  */
-export function getTrustedClientIp(request: Request) {
-  return request.headers.get("cf-connecting-ip")?.trim() || null;
+export function getClientIp(request: Request) {
+  return request.headers.get("cf-connecting-ip")?.trim() ?? "";
 }
 
 /** Groups IPv6 addresses by /64, since one visitor usually controls a whole /64. */
-export function getIpRateLimitKey(ip: string | null) {
+export function getIpRateLimitKey(ip: string) {
   if (!ip) return "unknown";
   if (!ip.includes(":") || ip.includes(".")) return ip;
 
@@ -84,15 +84,6 @@ export function getIpRateLimitKey(ip: string | null) {
     groups.push(...Array<string>(Math.max(0, 8 - groups.length - tailGroups.length)).fill("0"), ...tailGroups);
   }
   return `${groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, "")).join(":")}::/64`;
-}
-
-export function getClientIp(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() ?? "";
-  }
-
-  return request.headers.get("x-real-ip") ?? "";
 }
 
 export function getUserAgent(request: Request) {

@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { env, isProduction } from "@/lib/env";
+import { env, hasWeakAuthHashSecret, isProduction } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 
 export const adminSessionCookieName = "pautalia_admin_session";
@@ -95,7 +95,14 @@ export function verifyTotp(secret: string, token: string) {
   return [-1, 0, 1].some((offset) => secureCompare(generateTotp(secret, counter + offset), sanitized));
 }
 
+// With a publicly known signing secret anyone could forge a session cookie.
+function isSessionSigningUnsafe() {
+  return isProduction && hasWeakAuthHashSecret;
+}
+
 function getAdminCredentials() {
+  if (isSessionSigningUnsafe()) return null;
+
   // The local password is public in this repository, so production refuses it
   // even when it is configured through the environment.
   if (isProduction && env.ADMIN_PASSWORD === localAdminCredentials.password) {
@@ -203,7 +210,7 @@ export function createAdminSessionCookie() {
 }
 
 export function verifyAdminSessionCookie(value?: string) {
-  if (!value) return false;
+  if (!value || isSessionSigningUnsafe()) return false;
 
   const parts = value.split(".");
   if (parts.length !== 3) return false;
